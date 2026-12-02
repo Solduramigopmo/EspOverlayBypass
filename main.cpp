@@ -109,7 +109,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
             int health = *(int*)(buffer + offsets::m_iHealth);
             int team = *(int*)(buffer + offsets::m_iTeamNum);
-            int lifeState = *(int*)(buffer + offsets::m_lifeState);
+  BYTE lifeState = *(BYTE*)(buffer + offsets::m_lifeState);
             bool dormant = *(bool*)(buffer + offsets::m_bDormant);
             Vector3 origin = *(Vector3*)(buffer + offsets::m_vecOrigin);
 

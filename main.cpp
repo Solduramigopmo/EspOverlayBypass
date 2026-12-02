@@ -113,7 +113,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
             bool dormant = *(bool*)(buffer + offsets::m_bDormant);
             Vector3 origin = *(Vector3*)(buffer + offsets::m_vecOrigin);
 
-            if (health <= 0 || health > 100 || lifeState != 0 || dormant) continue;
+            if (health <= 0 || lifeState != 0 || dormant) continue;
+
 
             Vector3 screenPos, screenHead;
             Vector3 entityHead = origin;

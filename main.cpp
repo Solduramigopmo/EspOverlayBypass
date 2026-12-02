@@ -65,7 +65,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     const int targetFps = 120;
     const std::chrono::milliseconds frameDuration(1000 / targetFps);
 
-    Pointer entityList[64];
     MSG msg;
 
     while (true) {
@@ -95,12 +94,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
         int localTeam = mem.Read<int>(localPlayer + offsets::m_iTeamNum);
         ViewMatrix vm = mem.Read<ViewMatrix>(client + offsets::dwViewMatrix);
-        
-        ReadProcessMemory(mem.GetProcessHandle(), (LPCVOID)(client + offsets::dwEntityList), &entityList, sizeof(entityList), NULL);
 
         overlay.StartDrawing();
 
-        for (int i = 0; i < 64; i++) {
+        for (int i = 1; i < 64; i++) {
             Pointer entity = mem.Read<Pointer>(client + offsets::dwEntityList + i * 0x10);
             if (!entity || entity == localPlayer) continue;
 
@@ -109,30 +106,30 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
             int health = *(int*)(buffer + offsets::m_iHealth);
             int team = *(int*)(buffer + offsets::m_iTeamNum);
-  BYTE lifeState = *(BYTE*)(buffer + offsets::m_lifeState);
+            BYTE lifeState = *(BYTE*)(buffer + offsets::m_lifeState);
             bool dormant = *(bool*)(buffer + offsets::m_bDormant);
             Vector3 origin = *(Vector3*)(buffer + offsets::m_vecOrigin);
 
             if (health <= 0 || lifeState != 0 || dormant) continue;
 
-
             Vector3 screenPos, screenHead;
             Vector3 entityHead = origin;
-            entityHead.z += 75.f; 
+            entityHead.z += 75.f;
 
             if (WorldToScreen(origin, screenPos, vm.matrix, overlay.screenWidth, overlay.screenHeight) &&
                 WorldToScreen(entityHead, screenHead, vm.matrix, overlay.screenWidth, overlay.screenHeight)) {
-                
+
                 float h = abs(screenPos.y - screenHead.y);
                 float w = h / 2.0f;
 
                 COLORREF color = (team == localTeam) ? RGB(0, 150, 255) : RGB(255, 0, 0);
-                
+                int clampedHealth = (health > 100) ? 100 : health;
+
                 DrawBox(overlay.memDc, (int)(screenHead.x - w / 2), (int)screenHead.y, (int)w, (int)h, color);
-                overlay.DrawHealthBar((int)(screenHead.x - w / 2 - 6), (int)screenHead.y, 3, (int)h, health);
+                overlay.DrawHealthBar((int)(screenHead.x - w / 2 - 6), (int)screenHead.y, 3, (int)h, clampedHealth);
             }
         }
-        
+
         overlay.FinishDrawing();
 
         auto frameEnd = std::chrono::high_resolution_clock::now();
